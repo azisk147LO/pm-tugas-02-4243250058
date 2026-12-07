@@ -10,8 +10,16 @@ void main() {
   };
 
   print('KATALOG TOKO');
-  // TODO 1: tampilkan katalog sebagai tabel rapi (kode, nama, harga)
-  //         dengan padRight/padLeft.
+  print('--------------------------------------------------');
+  print('| KODE | NAMA PRODUK               | HARGA      |');
+  print('--------------------------------------------------');
+  for (final entry in katalog.entries) {
+    final kode = entry.key.padRight(4);
+    final nama = entry.value.nama.padRight(25);
+    final harga = entry.value.harga.toString().padLeft(10);
+    print('| $kode | $nama | Rp$harga |');
+  }
+  print('--------------------------------------------------');
 
   stdout.write('Pesanan (contoh: P01x2, P03x1): ');
   final String input = stdin.readLineSync() ?? '';
