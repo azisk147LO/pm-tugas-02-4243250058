@@ -72,11 +72,42 @@ void main() {
   print('[DEBUG] Pesanan Ditolak: $pesananDitolak');
   // -------------------------------------------------------------
 
-  // TODO 3: cari produk dengan katalog[kode]. Hasilnya NULLABLE:
-  //         tangani kode yang tidak ada tanpa membuat program crash.
+  // Wadah untuk item yang berhasil divalidasi dan dihitung
+  final List<({String kode, String nama, int harga, int jumlah, int subtotal})>
+  itemDibeli = [];
 
-  // TODO 4: hitung subtotal tiap item (map) dan total (fold);
-  //         beri diskon 10% jika total >= 100000.
+  // TODO 3: Lookup produk dengan Null Safety
+  for (final p in pesananValid) {
+    final produk = katalog[p.kode]; // Hasilnya NULLABLE ({...})?
+
+    if (produk == null) {
+      pesananDitolak.add('${p.kode}x${p.jumlah} (kode tidak ditemukan)');
+      continue;
+    }
+
+    // Type Promotion: compiler tahu 'produk' pasti tidak null di bawah ini
+    final int subtotal = produk.harga * p.jumlah;
+    itemDibeli.add((
+      kode: p.kode,
+      nama: produk.nama,
+      harga: produk.harga,
+      jumlah: p.jumlah,
+      subtotal: subtotal,
+    ));
+  }
+
+  // TODO 4: Hitung Total pakai map & fold + Logika Diskon
+  final List<int> daftarSubtotal = itemDibeli
+      .map((item) => item.subtotal)
+      .toList();
+  final int total = daftarSubtotal.fold<int>(0, (sum, sub) => sum + sub);
+
+  final int diskon = total >= 100000 ? (total * 10 ~/ 100) : 0;
+  final int bayar = total - diskon;
+
+  // --- DEBUGGING SEMENTARA ---
+  print('\n[DEBUG] Total: Rp$total | Diskon: Rp$diskon | Bayar: Rp$bayar');
+  // ---------------------------
 
   // TODO 5: cetak struk, Set kategori yang dibeli, dan daftar item yang ditolak.
 }
