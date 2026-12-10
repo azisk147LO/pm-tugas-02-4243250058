@@ -67,11 +67,6 @@ void main() {
     pesananValid.add((kode: kode, jumlah: jumlah));
   }
 
-  // --- DEBUGGING SEMENTARA (Akan dihapus di Batch berikutnya) ---
-  print('\n[DEBUG] Pesanan Valid: $pesananValid');
-  print('[DEBUG] Pesanan Ditolak: $pesananDitolak');
-  // -------------------------------------------------------------
-
   // Wadah untuk item yang berhasil divalidasi dan dihitung
   final List<({String kode, String nama, int harga, int jumlah, int subtotal})>
   itemDibeli = [];
@@ -105,9 +100,39 @@ void main() {
   final int diskon = total >= 100000 ? (total * 10 ~/ 100) : 0;
   final int bayar = total - diskon;
 
-  // --- DEBUGGING SEMENTARA ---
-  print('\n[DEBUG] Total: Rp$total | Diskon: Rp$diskon | Bayar: Rp$bayar');
-  // ---------------------------
+  // TODO 5: Cetak Struk Belanja
+  print('\n══════════════ STRUK BELANJA ══════════════');
+  if (itemDibeli.isEmpty) {
+    print('Tidak ada item yang valid untuk dicetak.');
+  } else {
+    for (final item in itemDibeli) {
+      final nama = item.nama.padRight(24);
+      final jumlah = item.jumlah.toString().padLeft(2);
+      final sub = item.subtotal.toString().padLeft(10);
+      print('$nama  $jumlah x Rp${item.harga.toString().padLeft(8)} = Rp$sub');
+    }
+  }
 
-  // TODO 5: cetak struk, Set kategori yang dibeli, dan daftar item yang ditolak.
+  print('──────────────────────────────────────────');
+  print('Total'.padRight(32) + 'Rp${total.toString().padLeft(10)}');
+  if (diskon > 0) {
+    print('Diskon 10%'.padRight(32) + '-Rp${diskon.toString().padLeft(9)}');
+  }
+  print('TOTAL BAYAR'.padRight(32) + 'Rp${bayar.toString().padLeft(10)}');
+  print('══════════════════════════════════════════');
+
+  // Set Kategori (Indikator 2.2)
+  // Aman pakai '!' karena itemDibeli hanya berisi kode yang sudah divalidasi ada di katalog
+  final Set<String> kategoriDibeli = itemDibeli
+      .map((item) => katalog[item.kode]!.kategori)
+      .toSet();
+  print('Kategori yang dibeli: ${kategoriDibeli.join(", ")}');
+
+  // Daftar Item Ditolak
+  if (pesananDitolak.isNotEmpty) {
+    print('\n⚠ Item yang ditolak:');
+    for (final ditolak in pesananDitolak) {
+      print('   • $ditolak');
+    }
+  }
 }
